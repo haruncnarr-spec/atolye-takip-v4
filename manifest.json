@@ -1,0 +1,18 @@
+{
+  "name": "Atölye İş & Usta Takip V4",
+  "short_name": "Üretim Takip",
+  "description": "Veri Korumalı Güncelleme, Bildirimler, Tip/Tarih Filtreleme ve Stok Takibi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

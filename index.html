@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Atölye İş & Usta Takip V4</title>
+
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Üretim Takip" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --success: #059669;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --danger: #dc2626;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--navy);
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-select {
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: #1e293b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      outline: none;
+      max-width: 155px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #1e293b;
+      padding: 5px;
+      gap: 3px;
+      position: sticky;
+      top: calc(43px + var(--safe-top));
+      z-index: 55;
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+
+    .photo-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 13px;
+      text-align: center;
+    }
+
+    .photo-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-cam, .btn-gal {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cam { background: var(--navy); color: #fff; }
+    .btn-gal { background: #e2e8f0; color: var(--navy); }
+
+    #previewWrap {
+      display: none;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    #previewImg {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .btn-clear-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    label.lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--slate);
+      margin: 10px 0 4px;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--navy);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-codes-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 10px 0 5px;
+      text-transform: uppercase;
+    }
+
+    .code-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .code-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .code-pill.usta-pill {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .routing-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+
+    .routing-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .routing-row select {
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+
+    .routing-caption {
+      font-size: 11px;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--success);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    /* Filtre Çubuğu */
+    .filter-bar {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .filter-bar .filter-full {
+      grid-column: span 2;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-bar select, .filter-bar input {
+      padding: 8px;
+      font-size: 12px;
+      border-width: 1.5px;
+      border-radius: 8px;
+    }
+
+    .btn-filter-clear {
+      background: #e2e8f0;
+      color: var(--navy);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--slate);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* İş Kartları */
+    .job-card {
+      background: #fff;
+      border-radius: 13px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #0f172a;
+    }
+
+    .photo-slot {
+      position: relative;
+      background: #0f172a;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .photo-add-box {
+      width: 100%;
+      height: 185px;
+      background: #1e293b;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .photo-add-box span.add-title { font-size: 12px; font-weight: 800; }
+    .photo-add-box span.add-sub { font-size: 10px; color: #94a3b8; }
+
+    .job-body { padding: 12px; }
+
+    .job-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .j-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .j-badge-stage { background: #fef3c7; color: #92400e; }
+    .j-badge-usta { background: #dbeafe; color: #1e40af; }
+    .j-badge-done { background: #dcfce7; color: #166534; }
+    .j-badge-type { background: #f3e8ff; color: #6b21a8; }
+
+    .job-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 2px 0 4px; }
+    .job-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+
+    .extra-notes-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .extra-note-item {
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      color: #0f172a;
+    }
+    .extra-note-item:last-of-type { border-bottom: none; }
+
+    .note-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    .add-note-row { display: flex; gap: 6px; margin-top: 6px; }
+    .add-note-row input { padding: 7px 9px; font-size: 12px; border-radius: 8px; border: 1px solid #cbd5e1; flex: 1; }
+
+    .btn-small-save {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .quick-forward { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+
+    .fwd-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--navy);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fwd-btn.done-btn { background: #dcfce7; border-color: #86efac; color: #166534; }
+
+    .job-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .job-controls.no-transfer { grid-template-columns: 1fr auto; }
+    .job-controls select { padding: 8px; font-size: 12px; font-weight: 700; border-radius: 8px; }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Stok Kartları */
+    .stock-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stock-info { flex: 1; }
+    .stock-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .stock-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stock-actions { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qty-val {
+      min-width: 36px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .low-stock { color: var(--danger); }
+
+    /* Bildirim Çekmecesi / Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 600px;
+      max-height: 75vh;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+    .notif-item.unread { background: #eff6ff; border-radius: 8px; margin-bottom: 4px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .kpi-num { font-size: 22px; font-weight: 900; color: var(--navy); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 4px; gap: 8px; }
+    .bar-track { width: 100%; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-fill-done { background: var(--success); height: 100%; transition: width 0.3s ease; }
+    .bar-fill-active { background: var(--primary); height: 100%; transition: width 0.3s ease; }
+
+    .locked-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 999;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ATÖLYE V4</h1>
+    <div class="header-right">
+      <button type="button" class="notif-btn" onclick="openNotifModal()" title="Bildirimler">
+        🔔<span class="notif-badge" id="notifBadge">0</span>
+      </button>
+      <select id="roleSelect" class="role-select" onchange="changeRole(this.value)">
+        <option value="admin">Yetki: Yönetici / Sorumlu</option>
+        <option value="ustalar">Yetki: Usta & Bölüm Grafikleri</option>
+        <option value="worker">Yetki: İşçi / Saha (Sınırlı)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="navUpload" onclick="switchTab('upload')">📷 Yükle</button>
+    <button class="nav-btn" id="navUstalar" onclick="switchTab('ustalar')">👷 Ustalar</button>
+    <button class="nav-btn" id="navBolumler" onclick="switchTab('bolumler')">🏭 İstasyon</button>
+    <button class="nav-btn" id="navStok" onclick="switchTab('stok')">📦 Stok</button>
+    <button class="nav-btn" id="navGrafik" onclick="switchTab('grafik')">📊 Grafik</button>
+  </div>
+
+  <!-- Gizli ikinci fotoğraf inputu -->
+  <input type="file" id="secondPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleSecondPhoto(event)" />
+
+  <div class="container">
+    <!-- 1. YÜKLE -->
+    <div id="viewUpload">
+      <div class="card">
+        <div class="photo-box">
+          <div style="font-size:14px; font-weight:800; color:#334155;">1. Görsel: Parça / İş Fotoğrafı</div>
+          <div class="photo-btns">
+            <button type="button" class="btn-cam" onclick="document.getElementById('camInput').click()">📷 Kamera Aç</button>
+            <button type="button" class="btn-gal" onclick="document.getElementById('galInput').click()">🖼️ Galeriden Seç</button>
+          </div>
+          <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)" />
+          <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleImage(event)" />
+
+          <div id="previewWrap">
+            <img id="previewImg" alt="Önizleme" />
+            <button type="button" class="btn-clear-img" onclick="clearImage()">Kaldır ✕</button>
+          </div>
+        </div>
+
+        <label class="lbl" for="noteInput">İş / Parça Kodu + Usta veya İstasyon Kodu</label>
+        <input type="text" id="noteInput" placeholder="Örn: Lazer kesimli palet Sedat  veya  Palet bitti BOYAHANE" oninput="parseSmartInput()" />
+
+        <div class="routing-row" style="margin-top:8px;">
+          <div>
+            <label class="lbl" for="jobTypeSelect" style="margin-top:0;">İş / Parça Tipi</label>
+            <select id="jobTypeSelect"></select>
+          </div>
+          <div>
+            <label class="lbl" for="stockLinkSelect" style="margin-top:0;">İlişkili Stok (Opsiyonel)</label>
+            <select id="stockLinkSelect"></select>
+          </div>
+        </div>
+
+        <div class="quick-codes-title">Sabit İstasyon / Durum Kodları:</div>
+        <div class="code-pills">
+          <button type="button" class="code-pill" onclick="appendCode('LAZER')">LAZER</button>
+          <button type="button" class="code-pill" onclick="appendCode('İMALATA HAZIR')">İMALATA HAZIR</button>
+          <button type="button" class="code-pill" onclick="appendCode('KAYNAK')">KAYNAK</button>
+          <button type="button" class="code-pill" onclick="appendCode('KONTROL')">KONTROL</button>
+          <button type="button" class="code-pill" onclick="appendCode('MONTAJ')">MONTAJ</button>
+          <button type="button" class="code-pill" onclick="appendCode('BOYAHANE')">BOYAHANE</button>
+          <button type="button" class="code-pill" onclick="appendCode('SEVK')">SEVK</button>
+          <button type="button" class="code-pill" onclick="appendCode('SEVK EDİLDİ')">SEVK EDİLDİ</button>
+        </div>
+
+        <div class="quick-codes-title">Ustalar:</div>
+        <div class="code-pills" id="quickUstaPills"></div>
+
+        <div class="routing-box">
+          <div class="routing-caption">Otomatik İstasyon & Usta Yönlendirme (Bildirim Gönderir):</div>
+          <div class="routing-row">
+            <select id="stageSelect" onchange="manualStage = true"></select>
+            <select id="ustaSelect" onchange="manualUsta = true"></select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="submitJob()">İŞ EMRİ OLUŞTUR & BİLDİR</button>
+      </div>
+    </div>
+
+    <!-- 2. USTALAR -->
+    <div id="viewUstalar" style="display:none;">
+      <div class="chips-scroll" id="ustaChips"></div>
+      <div id="ustaFilterBar"></div>
+      <div id="ustaJobsList"></div>
+    </div>
+
+    <!-- 3. İSTASYONLAR -->
+    <div id="viewBolumler" style="display:none;">
+      <div class="chips-scroll" id="stageChips"></div>
+      <div id="stageFilterBar"></div>
+      <div id="stageJobsList"></div>
+    </div>
+
+    <!-- 4. STOK -->
+    <div id="viewStok" style="display:none;">
+      <div class="card">
+        <div style="font-size:15px; font-weight:800; margin-bottom:8px;">📦 Yeni Stok Kalemi Ekle</div>
+        <label class="lbl" style="margin-top:4px;">Malzeme / Ürün Adı</label>
+        <input type="text" id="stockNameInput" placeholder="Örn: 3 kW 1500 d/d Gamak Motor" />
+
+        <div class="routing-row">
+          <div>
+            <label class="lbl">Kategori</label>
+            <select id="stockCatSelect">
+              <option value="Motor">Motor</option>
+              <option value="Yatak">Yatak (SKS/SNC)</option>
+              <option value="Rulman">Rulman</option>
+              <option value="Kayış & Kasnak">Kayış & Kasnak</option>
+              <option value="Cıvata & Bağlantı">Cıvata & Bağlantı</option>
+              <option value="Boya & Sarf">Boya & Sarf</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Adet & Birim</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="stockQtyInput" value="1" min="0" />
+              <select id="stockUnitSelect" style="width:90px;">
+                <option value="Adet">Adet</option>
+                <option value="Takım">Takım</option>
+                <option value="Kg">Kg</option>
+                <option value="Lt">Lt</option>
+                <option value="Metre">Metre</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <label class="lbl">Not / Marka / Kod (Opsiyonel)</label>
+        <input type="text" id="stockNoteInput" placeholder="Örn: B3 ayaklı, 28 mm mil" />
+        <button type="button" class="btn-submit" style="margin-top:10px; background:var(--primary);" onclick="addStockItem()">+ STOĞA EKLE</button>
+      </div>
+
+      <div class="card" style="padding:10px;">
+        <input type="text" id="stockSearchInput" placeholder="Stokta ara (ör. Gamak, SKS, rulman)..." oninput="renderStockView()" />
+      </div>
+
+      <div id="stockListArea"></div>
+    </div>
+
+    <!-- 5. GRAFİKLER -->
+    <div id="viewGrafik" style="display:none;">
+      <div id="grafikPermissionBanner"></div>
+
+      <div id="grafikContent">
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:14px;">Dönem Seçimi:</strong>
+            <select id="monthFilter" style="width:auto; padding:8px 12px; font-size:13px; font-weight:800;" onchange="renderCharts()"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpiTotal">0</div>
+            <div class="kpi-lbl">Toplam İş</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" style="color:var(--primary);" id="kpiActive">0</div>
+            <div class="kpi-lbl">İstasyonda Devam</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" style="color:var(--success);" id="kpiDone">0</div>
+            <div class="kpi-lbl">Boyahane / Sevk</div>
+          </div>
+        </div>
+
+        <div id="ustaChartSection" class="card">
+          <div style="font-size:15px; font-weight:800; margin-bottom:10px;">👷 Usta Bazlı Aylık İş Grafiği</div>
+          <div id="ustaChartArea"></div>
+        </div>
+
+        <div id="stageChartSection" class="card">
+          <div style="font-size:15px; font-weight:800; margin-bottom:10px;">🏭 İstasyon Bazlı İş Grafiği</div>
+          <div id="stageChartArea"></div>
+        </div>
+
+        <div id="adminUstaManage" class="card">
+          <div style="font-size:14px; font-weight:800; margin-bottom:8px;">⚙️ Usta Listesini Yönet (Yetkili)</div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="newUstaInput" placeholder="Yeni usta adı" style="padding:10px; font-size:14px;" />
+            <button type="button" class="btn-cam" style="padding:10px 14px; white-space:nowrap;" onclick="addNewUsta()">+ Ekle</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:14px; font-weight:800; margin-bottom:8px;">🔔 Tarayıcı Bildirim İzni</div>
+          <button type="button" class="btn-gal" style="width:100%;" onclick="requestNotifPermission()">Bu Cihazda Bildirimleri Aç</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:14px; font-weight:800; margin-bottom:6px;">💾 Veri Yedekleme & Güvenli Taşıma</div>
+          <div style="font-size:12px; color:#64748b; margin-bottom:8px;">Sürüm geçişlerinde hiçbir kaydın kaybolmaması için veriler otomatik korunur; ayrıca buradan yedek alıp yükleyebilirsin.</div>
+          <div class="photo-btns">
+            <button type="button" class="btn-cam" onclick="exportBackup()">Yedeği İndir (.json)</button>
+            <button type="button" class="btn-gal" onclick="document.getElementById('importFile').click()">Yedek Yükle</button>
+          </div>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Modalı -->
+  <div class="modal-overlay" id="notifModal" onclick="if(event.target===this) closeNotifModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;">🔔 İstasyon & Usta Bildirimleri</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-filter-clear" onclick="markAllNotifsRead()">Tümünü Okundu Yap</button>
+          <button type="button" class="btn-filter-clear" onclick="closeNotifModal()">Kapat ✕</button>
+        </div>
+      </div>
+      <div id="notifListArea"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FIREBASE_DB_URL = "";
+
+    const STAGES = [
+      "1- Lazer Mevcut İşler",
+      "2- İmalata Hazır",
+      "3- Kaynak",
+      "4- Kontrol",
+      "5- Montaj",
+      "6- Boyahane",
+      "7- Kontrol (Boya Sonrası)",
+      "8- Sevk",
+      "9- Sevk Edildi"
+    ];
+
+    const JOB_TYPES = [
+      "Genel İmalat",
+      "Fan / Rotor",
+      "Palet / Kanat",
+      "Gövde / Salyangoz",
+      "Filtre / Kabin",
+      "Boru / Kanal",
+      "Bakım / Revizyon"
+    ];
+
+    const DEFAULT_USTALAR = [
+      "Atanmadı", "Sedat", "İsmet", "Gökhan", "Ertuğrul", "Fatih",
+      "Fahri", "Samet", "Mustafa", "Serhat", "Oğuzcan", "İsmail", "Osman", "Uğur"
+    ];
+
+    const DEFAULT_STOCK = [
+      { id: "stk_1", name: "3 kW 1500 d/d Gamak Motor", cat: "Motor", qty: 0, unit: "Adet", note: "Örnek kayıt" },
+      { id: "stk_2", name: "SKS Yatak", cat: "Yatak", qty: 0, unit: "Adet", note: "Örnek kayıt" },
+      { id: "stk_3", name: "Rulman", cat: "Rulman", qty: 0, unit: "Adet", note: "Örnek kayıt" }
+    ];
+
+    const ROLE_PERMS = {
+      admin: { canTransferUsta: true, canDelete: true, canSeeUstaChart: true, canSeeStageChart: true, canManageUstas: true },
+      ustalar: { canTransferUsta: false, canDelete: false, canSeeUstaChart: true, canSeeStageChart: true, canManageUstas: false },
+      worker: { canTransferUsta: false, canDelete: false, canSeeUstaChart: false, canSeeStageChart: false, canManageUstas: false }
+    };
+
+    // --- V3 -> V4 VERİ KORUMALI MİGRASYON (VERİ SİLİNMEZ) ---
+    function migrateFromPreviousVersions() {
+      if (!localStorage.getItem("atolye_role_v4") && localStorage.getItem("atolye_role_v3")) {
+        localStorage.setItem("atolye_role_v4", localStorage.getItem("atolye_role_v3"));
+      }
+      if (!localStorage.getItem("atolye_ustalar_v4") && localStorage.getItem("atolye_ustalar_v3")) {
+        localStorage.setItem("atolye_ustalar_v4", localStorage.getItem("atolye_ustalar_v3"));
+      }
+      if (!localStorage.getItem("atolye_jobs_v4")) {
+        const oldV3 = localStorage.getItem("atolye_jobs_v3");
+        const oldV2 = localStorage.getItem("atolye_jobs_v2");
+        if (oldV3) {
+          const parsed = JSON.parse(oldV3).map(j => ({
+            ...j,
+            jobType: j.jobType || "Genel İmalat",
+            isoDate: j.isoDate || new Date(j.createdAt || Date.now()).toISOString().slice(0, 10)
+          }));
+          localStorage.setItem("atolye_jobs_v4", JSON.stringify(parsed));
+        } else if (oldV2) {
+          const parsed = JSON.parse(oldV2).map(j => ({
+            ...j,
+            jobType: j.jobType || "Genel İmalat",
+            isoDate: j.isoDate || new Date(j.createdAt || Date.now()).toISOString().slice(0, 10)
+          }));
+          localStorage.setItem("atolye_jobs_v4", JSON.stringify(parsed));
+        }
+      }
+    }
+    migrateFromPreviousVersions();
+
+    let currentRole = localStorage.getItem("atolye_role_v4") || "admin";
+    let ustalar = JSON.parse(localStorage.getItem("atolye_ustalar_v4")) || DEFAULT_USTALAR;
+    let jobs = JSON.parse(localStorage.getItem("atolye_jobs_v4")) || [];
+    let stockList = JSON.parse(localStorage.getItem("atolye_stock_v4")) || DEFAULT_STOCK;
+    let notifications = JSON.parse(localStorage.getItem("atolye_notifs_v4")) || [];
+
+    let currentImg = "";
+    let pendingSecondPhotoJobId = null;
+    let pendingSecondPhotoNextStage = null;
+    let manualStage = false;
+    let manualUsta = false;
+    let selectedUstaFilter = "TÜMÜ";
+    let selectedStageFilter = "TÜMÜ";
+
+    // Tipe ve Tarihe Göre Filtre State
+    let filterType = "TÜMÜ";
+    let filterPhotoMode = "TÜMÜ"; // TÜMÜ | DOUBLE | SINGLE | NOTED
+    let filterDate = "";
+
+    function normalizeTr(text) {
+      return (text || "").toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u")
+        .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c");
+    }
+
+    function changeRole(role) {
+      currentRole = role;
+      localStorage.setItem("atolye_role_v4", role);
+      renderCurrentTab();
+      const labels = {
+        admin: "Yönetici / Sorumlu yetkisi aktif",
+        ustalar: "Usta & Bölüm Grafikleri yetkisi aktif",
+        worker: "Sınırlı İşçi / Saha yetkisi aktif"
+      };
+      showToast(labels[role] || "Yetki güncellendi");
+    }
+
+    function initSelectors() {
+      document.getElementById("roleSelect").value = currentRole;
+
+      const stageSel = document.getElementById("stageSelect");
+      stageSel.innerHTML = STAGES.map(s => `<option value="${s}">${s}</option>`).join("");
+      stageSel.value = "3- Kaynak";
+
+      const ustaSel = document.getElementById("ustaSelect");
+      ustaSel.innerHTML = ustalar.map(u => `<option value="${u}">${u}</option>`).join("");
+
+      const typeSel = document.getElementById("jobTypeSelect");
+      typeSel.innerHTML = JOB_TYPES.map(t => `<option value="${t}">${t}</option>`).join("");
+
+      const stkSel = document.getElementById("stockLinkSelect");
+      stkSel.innerHTML = `<option value="">Stok seçilmedi</option>` +
+        stockList.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${s.qty} ${s.unit})</option>`).join("");
+
+      const pillsWrap = document.getElementById("quickUstaPills");
+      pillsWrap.innerHTML = ustalar.filter(u => u !== "Atanmadı")
+        .map(u => `<button type="button" class="code-pill usta-pill" onclick="appendCode('${u}')">${u}</button>`).join("");
+
+      updateNotifBadge();
+    }
+
+    function appendCode(codeText) {
+      const inp = document.getElementById("noteInput");
+      const val = inp.value.trim();
+      inp.value = val ? val + " " + codeText : codeText;
+      parseSmartInput();
+      inp.focus();
+    }
+
+    function parseSmartInput() {
+      const raw = document.getElementById("noteInput").value;
+      const t = normalizeTr(raw);
+
+      if (!manualUsta) {
+        let matchedUsta = "Atanmadı";
+        for (const u of ustalar) {
+          if (u === "Atanmadı") continue;
+          const uNorm = normalizeTr(u);
+          if (new RegExp("\b" + uNorm + "\b").test(t)) {
+            matchedUsta = u;
+            break;
+          }
+        }
+        document.getElementById("ustaSelect").value = matchedUsta;
+      }
+
+      if (!manualStage) {
+        let detectedStage = "3- Kaynak";
+        if (t.includes("sevk edildi") || t.includes("teslim")) detectedStage = "9- Sevk Edildi";
+        else if (t.includes("sevk")) detectedStage = "8- Sevk";
+        else if (t.includes("boyahane") || t.includes("boya")) detectedStage = "6- Boyahane";
+        else if (t.includes("montaj")) detectedStage = "5- Montaj";
+        else if (t.includes("kontrol")) detectedStage = "4- Kontrol";
+        else if (t.includes("kaynak")) detectedStage = "3- Kaynak";
+        else if (t.includes("imalata hazir") || t.includes("hazir")) detectedStage = "2- İmalata Hazır";
+        else if (t.includes("lazer")) detectedStage = "1- Lazer Mevcut İşler";
+        document.getElementById("stageSelect").value = detectedStage;
+      }
+    }
+
+    // --- BİLDİRİM SİSTEMİ ---
+    function pushNotification(title, body) {
+      const timeStr = new Date().toLocaleDateString("tr-TR") + " " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      notifications.unshift({
+        id: "ntf_" + Date.now() + "_" + Math.floor(Math.random()*999),
+        title,
+        body,
+        time: timeStr,
+        read: false
+      });
+      if (notifications.length > 60) notifications.pop();
+      localStorage.setItem("atolye_notifs_v4", JSON.stringify(notifications));
+      updateNotifBadge();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body, icon: "icon.svg" }); } catch (e) {}
+      }
+    }
+
+    function updateNotifBadge() {
+      const unread = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById("notifBadge");
+      if (unread > 0) {
+        badge.style.display = "flex";
+        badge.textContent = unread > 9 ? "9+" : unread;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function requestNotifPermission() {
+      if (!("Notification" in window)) {
+        showToast("Bu tarayıcı masaüstü/mobil bildirimini desteklemiyor.");
+        return;
+      }
+      Notification.requestPermission().then(res => {
+        showToast(res === "granted" ? "Bildirimler açıldı!" : "Bildirim izni verilmedi.");
+      });
+    }
+
+    function openNotifModal() {
+      const list = document.getElementById("notifListArea");
+      list.innerHTML = notifications.length
+        ? notifications.map(n => `
+            <div class="notif-item ${n.read ? '' : 'unread'}">
+              <div style="font-weight:800; color:#0f172a;">${escapeHtml(n.title)}</div>
+              <div style="color:#334155; margin-top:2px;">${escapeHtml(n.body)}</div>
+              <div style="color:#94a3b8; font-size:10px; margin-top:3px;">${n.time}</div>
+            </div>
+          `).join("")
+        : `<div style="text-align:center; color:#64748b; padding:24px;">Henüz bildirim yok.</div>`;
+      document.getElementById("notifModal").style.display = "flex";
+    }
+
+    function closeNotifModal() {
+      document.getElementById("notifModal").style.display = "none";
+    }
+
+    function markAllNotifsRead() {
+      notifications.forEach(n => { n.read = true; });
+      localStorage.setItem("atolye_notifs_v4", JSON.stringify(notifications));
+      updateNotifBadge();
+      openNotifModal();
+    }
+
+    // --- FOTOĞRAF İŞLEMLERİ ---
+    function compressImageDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_W = 820;
+          let w = img.width, h = img.height;
+          if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageDataUrl(file, (dataUrl) => {
+        currentImg = dataUrl;
+        document.getElementById("previewImg").src = currentImg;
+        document.getElementById("previewWrap").style.display = "block";
+      });
+    }
+
+    function clearImage() {
+      currentImg = "";
+      document.getElementById("camInput").value = "";
+      document.getElementById("galInput").value = "";
+      document.getElementById("previewWrap").style.display = "none";
+    }
+
+    function triggerSecondPhoto(jobId, nextStage) {
+      pendingSecondPhotoJobId = jobId;
+      pendingSecondPhotoNextStage = nextStage || null;
+      document.getElementById("secondPhotoInput").value = "";
+      document.getElementById("secondPhotoInput").click();
+    }
+
+    function handleSecondPhoto(event) {
+      const file = event.target.files[0];
+      const jobId = pendingSecondPhotoJobId;
+      const nextStage = pendingSecondPhotoNextStage;
+      pendingSecondPhotoJobId = null;
+      pendingSecondPhotoNextStage = null;
+      if (!file || !jobId) return;
+
+      compressImageDataUrl(file, (dataUrl) => {
+        const job = jobs.find(j => j.id === jobId);
+        if (!job) return;
+        job.secondImage = dataUrl;
+        const now = new Date();
+        job.date = now.toLocaleDateString("tr-TR") + " " + now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        job.isoDate = now.toISOString().slice(0, 10);
+        if (nextStage) {
+          job.stage = nextStage;
+          pushNotification(`İstasyon Devri: ${nextStage}`, `"${job.note}" işi bitim fotoğrafıyla ${nextStage} amirine düştü.`);
+        }
+        saveJobs();
+        renderCurrentTab();
+        showToast(nextStage ? `2. görsel eklendi → ${nextStage}` : "2. görsel eklendi");
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function saveJobs() {
+      localStorage.setItem("atolye_jobs_v4", JSON.stringify(jobs));
+    }
+
+    function saveStock() {
+      localStorage.setItem("atolye_stock_v4", JSON.stringify(stockList));
+      initSelectors();
+    }
+
+    function submitJob() {
+      const note = document.getElementById("noteInput").value.trim();
+      const stage = document.getElementById("stageSelect").value;
+      const usta = document.getElementById("ustaSelect").value;
+      const jobType = document.getElementById("jobTypeSelect").value;
+      const stockRef = document.getElementById("stockLinkSelect").value;
+
+      if (!note && !currentImg) {
+        showToast("Lütfen fotoğraf çekin veya iş kodu yazın.");
+        return;
+      }
+
+      const now = new Date();
+      const monthKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+      const isoDate = now.toISOString().slice(0, 10);
+      const dateStr = now.toLocaleDateString("tr-TR") + " " + now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+
+      const newJob = {
+        id: "job_" + Date.now(),
+        note: note || "Fotoğraflı İş Kaydı",
+        jobType,
+        stockRef,
+        stage,
+        usta,
+        image: currentImg,
+        secondImage: "",
+        extraNotes: [],
+        date: dateStr,
+        isoDate,
+        monthKey,
+        createdAt: Date.now()
+      };
+
+      jobs.unshift(newJob);
+      saveJobs();
+
+      // İstasyon amirine ve varsa ustaya bildirim düşür
+      if (usta !== "Atanmadı") {
+        pushNotification(`Yeni İş Emri: ${usta}`, `"${newJob.note}" işi ${usta} ustasına ve ${stage} istasyonuna atandı.`);
+      } else {
+        pushNotification(`Yeni İstasyon İşi: ${stage}`, `"${newJob.note}" işi ${stage} istasyon amirine düştü.`);
+      }
+
+      document.getElementById("noteInput").value = "";
+      document.getElementById("stockLinkSelect").value = "";
+      manualStage = false;
+      manualUsta = false;
+      document.getElementById("stageSelect").value = "3- Kaynak";
+      document.getElementById("ustaSelect").value = "Atanmadı";
+      clearImage();
+
+      showToast(`İş oluşturuldu & bildirim gitti → ${usta !== "Atanmadı" ? usta + " | " : ""}${stage}`);
+      if (usta !== "Atanmadı") {
+        selectedUstaFilter = usta;
+        switchTab("ustalar");
+      } else {
+        selectedStageFilter = stage;
+        switchTab("bolumler");
+      }
+    }
+
+    function updateJobField(id, field, value) {
+      const perms = ROLE_PERMS[currentRole];
+      if (field === "usta" && !perms.canTransferUsta) {
+        showToast("Usta transferi yalnızca Yetkili / Sorumlu rolünde yapılabilir.");
+        renderCurrentTab();
+        return;
+      }
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+      job[field] = value;
+      const now = new Date();
+      job.date = now.toLocaleDateString("tr-TR") + " " + now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      job.isoDate = now.toISOString().slice(0, 10);
+      saveJobs();
+
+      if (field === "stage") {
+        pushNotification(`İstasyon Değişti: ${value}`, `"${job.note}" işi ${value} amirine devredildi.`);
+      } else if (field === "usta" && value !== "Atanmadı") {
+        pushNotification(`Usta Transferi: ${value}`, `"${job.note}" işi ${value} ustasına transfer edildi.`);
+      }
+
+      renderCurrentTab();
+      showToast("Güncellendi → " + value);
+    }
+
+    function addExtraNote(jobId) {
+      const inp = document.getElementById("noteInp_" + jobId);
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+      if (!job.extraNotes) job.extraNotes = [];
+      const roleLabel = currentRole === "admin" ? "Sorumlu" : currentRole === "ustalar" ? "Usta" : "Saha";
+      const timeLabel = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      job.extraNotes.push({ text: txt, author: roleLabel, time: timeLabel });
+      inp.value = "";
+      saveJobs();
+      renderCurrentTab();
+      showToast("Ek not / kod eklendi");
+    }
+
+    function deleteJob(id) {
+      if (!ROLE_PERMS[currentRole].canDelete) {
+        showToast("Silme yetkisi yalnızca Yönetici / Sorumlu rolündedir.");
+        return;
+      }
+      if (!confirm("Bu iş kaydı silinsin mi?")) return;
+      jobs = jobs.filter(j => j.id !== id);
+      saveJobs();
+      renderCurrentTab();
+      showToast("Kayıt silindi");
+    }
+
+    // --- FİLTRELEME (TİPE VE TARİHE GÖRE) ---
+    function buildFilterBarHtml(containerId) {
+      return `
+        <div class="filter-bar">
+          <select onchange="filterType=this.value; renderCurrentTab()">
+            <option value="TÜMÜ" ${filterType==='TÜMÜ'?'selected':''}>Tip: Tümü</option>
+            ${JOB_TYPES.map(t => `<option value="${t}" ${filterType===t?'selected':''}>${t}</option>`).join("")}
+          </select>
+          <select onchange="filterPhotoMode=this.value; renderCurrentTab()">
+            <option value="TÜMÜ" ${filterPhotoMode==='TÜMÜ'?'selected':''}>Kayıt: Tümü</option>
+            <option value="DOUBLE" ${filterPhotoMode==='DOUBLE'?'selected':''}>Çift Görselli (Biten)</option>
+            <option value="SINGLE" ${filterPhotoMode==='SINGLE'?'selected':''}>Tek Görselli</option>
+            <option value="NOTED" ${filterPhotoMode==='NOTED'?'selected':''}>Boya Kodlu / Notlu</option>
+          </select>
+          <div class="filter-full">
+            <input type="date" value="${filterDate}" onchange="filterDate=this.value; renderCurrentTab()" />
+            <button type="button" class="btn-filter-clear" onclick="filterType='TÜMÜ'; filterPhotoMode='TÜMÜ'; filterDate=''; renderCurrentTab()">Filtreyi Temizle</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyExtraFilters(list) {
+      return list.filter(j => {
+        if (filterType !== "TÜMÜ" && (j.jobType || "Genel İmalat") !== filterType) return false;
+        if (filterPhotoMode === "DOUBLE" && !j.secondImage) return false;
+        if (filterPhotoMode === "SINGLE" && j.secondImage) return false;
+        if (filterPhotoMode === "NOTED" && (!j.extraNotes || j.extraNotes.length === 0)) return false;
+        if (filterDate && j.isoDate !== filterDate) return false;
+        return true;
+      });
+    }
+
+    // --- STOK YÖNETİMİ ---
+    function addStockItem() {
+      const name = document.getElementById("stockNameInput").value.trim();
+      const cat = document.getElementById("stockCatSelect").value;
+      const qty = parseInt(document.getElementById("stockQtyInput").value, 10) || 0;
+      const unit = document.getElementById("stockUnitSelect").value;
+      const note = document.getElementById("stockNoteInput").value.trim();
+      if (!name) { showToast("Malzeme adı girin."); return; }
+
+      stockList.unshift({ id: "stk_" + Date.now(), name, cat, qty, unit, note });
+      saveStock();
+      document.getElementById("stockNameInput").value = "";
+      document.getElementById("stockNoteInput").value = "";
+      document.getElementById("stockQtyInput").value = "1";
+      renderStockView();
+      showToast("Stoğa eklendi: " + name);
+    }
+
+    function changeStockQty(id, delta) {
+      const item = stockList.find(s => s.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      saveStock();
+      renderStockView();
+    }
+
+    function deleteStockItem(id) {
+      if (!ROLE_PERMS[currentRole].canDelete) {
+        showToast("Silme yetkisi Yönetici / Sorumlu rolündedir.");
+        return;
+      }
+      if (!confirm("Bu stok kalemi silinsin mi?")) return;
+      stockList = stockList.filter(s => s.id !== id);
+      saveStock();
+      renderStockView();
+    }
+
+    function renderStockView() {
+      const q = normalizeTr(document.getElementById("stockSearchInput").value || "");
+      const filtered = stockList.filter(s => !q || normalizeTr(s.name + " " + s.cat + " " + (s.note||"")).includes(q));
+      const area = document.getElementById("stockListArea");
+      area.innerHTML = filtered.length
+        ? filtered.map(s => `
+            <div class="stock-item">
+              <div class="stock-info">
+                <div class="stock-name">${escapeHtml(s.name)}</div>
+                <div class="stock-sub">${escapeHtml(s.cat)} ${s.note ? "• " + escapeHtml(s.note) : ""}</div>
+              </div>
+              <div class="stock-actions">
+                <button type="button" class="qty-btn" onclick="changeStockQty('${s.id}', -1)">−</button>
+                <span class="qty-val ${s.qty === 0 ? 'low-stock' : ''}">${s.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeStockQty('${s.id}', 1)">+</button>
+                ${ROLE_PERMS[currentRole].canDelete ? `<button type="button" class="btn-del" style="padding:6px 8px;" onclick="deleteStockItem('${s.id}')">Sil</button>` : ""}
+              </div>
+            </div>
+          `).join("")
+        : `<div class="card" style="text-align:center; color:#64748b;">Eşleşen stok kalemi yok.</div>`;
+    }
+
+    // --- YEDEKLEME ---
+    function exportBackup() {
+      const data = { version: "V4", ustalar, jobs, stockList, notifications };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "atolye_yedek_" + new Date().toISOString().slice(0,10) + ".json";
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.ustalar) { ustalar = data.ustalar; localStorage.setItem("atolye_ustalar_v4", JSON.stringify(ustalar)); }
+          if (data.jobs) { jobs = data.jobs; saveJobs(); }
+          if (data.stockList) { stockList = data.stockList; saveStock(); }
+          if (data.notifications) { notifications = data.notifications; localStorage.setItem("atolye_notifs_v4", JSON.stringify(notifications)); }
+          initSelectors();
+          renderCurrentTab();
+          showToast("Yedek başarıyla yüklendi!");
+        } catch (err) {
+          showToast("Geçersiz yedek dosyası.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tabName) {
+      document.getElementById("viewUpload").style.display = tabName === "upload" ? "block" : "none";
+      document.getElementById("viewUstalar").style.display = tabName === "ustalar" ? "block" : "none";
+      document.getElementById("viewBolumler").style.display = tabName === "bolumler" ? "block" : "none";
+      document.getElementById("viewStok").style.display = tabName === "stok" ? "block" : "none";
+      document.getElementById("viewGrafik").style.display = tabName === "grafik" ? "block" : "none";
+
+      ["navUpload","navUstalar","navBolumler","navStok","navGrafik"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+      const map = { upload: "navUpload", ustalar: "navUstalar", bolumler: "navBolumler", stok: "navStok", grafik: "navGrafik" };
+      document.getElementById(map[tabName]).classList.add("active");
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (document.getElementById("viewUstalar").style.display === "block") renderUstalarView();
+      if (document.getElementById("viewBolumler").style.display === "block") renderBolumlerView();
+      if (document.getElementById("viewStok").style.display === "block") renderStockView();
+      if (document.getElementById("viewGrafik").style.display === "block") renderGrafikView();
+    }
+
+    function buildJobCardHtml(job) {
+      const perms = ROLE_PERMS[currentRole];
+      const stageOpts = STAGES.map(s => `<option value="${s}" ${job.stage === s ? "selected" : ""}>${s}</option>`).join("");
+      const ustaOpts = ustalar.map(u => `<option value="${u}" ${job.usta === u ? "selected" : ""}>${u}</option>`).join("");
+      const isDone = ["6- Boyahane", "7- Kontrol (Boya Sonrası)", "8- Sevk", "9- Sevk Edildi"].includes(job.stage);
+
+      const firstPhotoHtml = job.image
+        ? `<div class="photo-slot"><img src="${job.image}" alt="İlk Görsel" /><span class="photo-tag">1. GÖRSEL</span></div>`
+        : `<div class="photo-slot"><span style="color:#94a3b8; font-size:12px;">1. Görsel Yok</span></div>`;
+
+      const secondPhotoHtml = job.secondImage
+        ? `<div class="photo-slot"><img src="${job.secondImage}" alt="Biten Görsel" /><span class="photo-tag">2. GÖRSEL (BİTEN)</span></div>`
+        : `<div class="photo-slot">
+             <div class="photo-add-box" onclick="triggerSecondPhoto('${job.id}', null)">
+               <span class="add-title">📸 2. Görsel Ekle</span>
+               <span class="add-sub">İş bitim fotoğrafı</span>
+             </div>
+           </div>`;
+
+      const notesHtml = (job.extraNotes && job.extraNotes.length)
+        ? job.extraNotes.map(n => `<div class="extra-note-item"><span class="note-badge">${escapeHtml(n.author)}</span> ${escapeHtml(n.text)} <span style="color:#94a3b8; font-size:10px;">(${n.time})</span></div>`).join("")
+        : `<div style="font-size:11px; color:#64748b;">Henüz boya kodu veya ek not girilmemiş.</div>`;
+
+      const ustaSelectHtml = perms.canTransferUsta
+        ? `<select onchange="updateJobField('${job.id}', 'usta', this.value)">${ustaOpts}</select>` : "";
+
+      const delBtnHtml = perms.canDelete
+        ? `<button type="button" class="btn-del" onclick="deleteJob('${job.id}')">Sil</button>` : "";
+
+      return `
+        <div class="job-card">
+          <div class="photos-grid">${firstPhotoHtml}${secondPhotoHtml}</div>
+          <div class="job-body">
+            <div class="job-badges">
+              <span class="j-badge j-badge-usta">👷 ${escapeHtml(job.usta)}</span>
+              <span class="j-badge ${isDone ? 'j-badge-done' : 'j-badge-stage'}">🏭 ${escapeHtml(job.stage)}</span>
+              <span class="j-badge j-badge-type">${escapeHtml(job.jobType || "Genel İmalat")}</span>
+              ${job.stockRef ? `<span class="j-badge" style="background:#e0f2fe; color:#075985;">📦 ${escapeHtml(job.stockRef)}</span>` : ""}
+            </div>
+            <div class="job-title">${escapeHtml(job.note)}</div>
+            <div class="job-meta">Güncelleme: ${job.date}</div>
+
+            <div class="extra-notes-box">
+              <div style="font-size:11px; font-weight:800; color:#334155; margin-bottom:4px;">📝 Ek Not / Boya Kodu:</div>
+              ${notesHtml}
+              <div class="add-note-row">
+                <input type="text" id="noteInp_${job.id}" placeholder="Örn: RAL 7035 mat boya / Not" />
+                <button type="button" class="btn-small-save" onclick="addExtraNote('${job.id}')">+ Not Ekle</button>
+              </div>
+            </div>
+
+            <div class="quick-forward">
+              <button type="button" class="fwd-btn" onclick="triggerSecondPhoto('${job.id}', '6- Boyahane')">📸 Bitti → BOYAHANE</button>
+              <button type="button" class="fwd-btn" onclick="updateJobField('${job.id}', 'stage', '5- Montaj')">→ MONTAJ</button>
+              <button type="button" class="fwd-btn" onclick="updateJobField('${job.id}', 'stage', '8- Sevk')">→ SEVK</button>
+              <button type="button" class="fwd-btn done-btn" onclick="updateJobField('${job.id}', 'stage', '9- Sevk Edildi')">✓ SEVK EDİLDİ</button>
+            </div>
+
+            <div class="job-controls ${perms.canTransferUsta ? '' : 'no-transfer'}">
+              ${ustaSelectHtml}
+              <select onchange="updateJobField('${job.id}', 'stage', this.value)">${stageOpts}</select>
+              ${delBtnHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUstalarView() {
+      const chipsEl = document.getElementById("ustaChips");
+      let html = `<button class="chip ${selectedUstaFilter === 'TÜMÜ' ? 'active' : ''}" onclick="selectedUstaFilter='TÜMÜ'; renderUstalarView()">Tümü (${jobs.length})</button>`;
+      ustalar.forEach(u => {
+        const cnt = jobs.filter(j => j.usta === u).length;
+        html += `<button class="chip ${selectedUstaFilter === u ? 'active' : ''}" onclick="selectedUstaFilter='${u}'; renderUstalarView()">${u} (${cnt})</button>`;
+      });
+      chipsEl.innerHTML = html;
+      document.getElementById("ustaFilterBar").innerHTML = buildFilterBarHtml();
+
+      const base = selectedUstaFilter === "TÜMÜ" ? jobs : jobs.filter(j => j.usta === selectedUstaFilter);
+      const filtered = applyExtraFilters(base);
+      document.getElementById("ustaJobsList").innerHTML = filtered.length
+        ? filtered.map(buildJobCardHtml).join("")
+        : `<div class="card" style="text-align:center; color:#64748b; padding:24px;">Bu filtreye uyan iş kaydı yok.</div>`;
+    }
+
+    function renderBolumlerView() {
+      const chipsEl = document.getElementById("stageChips");
+      let html = `<button class="chip ${selectedStageFilter === 'TÜMÜ' ? 'active' : ''}" onclick="selectedStageFilter='TÜMÜ'; renderBolumlerView()">Tümü (${jobs.length})</button>`;
+      STAGES.forEach(s => {
+        const cnt = jobs.filter(j => j.stage === s).length;
+        html += `<button class="chip ${selectedStageFilter === s ? 'active' : ''}" onclick="selectedStageFilter='${s}'; renderBolumlerView()">${s} (${cnt})</button>`;
+      });
+      chipsEl.innerHTML = html;
+      document.getElementById("stageFilterBar").innerHTML = buildFilterBarHtml();
+
+      const base = selectedStageFilter === "TÜMÜ" ? jobs : jobs.filter(j => j.stage === selectedStageFilter);
+      const filtered = applyExtraFilters(base);
+      document.getElementById("stageJobsList").innerHTML = filtered.length
+        ? filtered.map(buildJobCardHtml).join("")
+        : `<div class="card" style="text-align:center; color:#64748b; padding:24px;">Bu filtreye uyan iş kaydı yok.</div>`;
+    }
+
+    function renderGrafikView() {
+      const perms = ROLE_PERMS[currentRole];
+      const bannerEl = document.getElementById("grafikPermissionBanner");
+      const contentEl = document.getElementById("grafikContent");
+
+      if (!perms.canSeeUstaChart && !perms.canSeeStageChart) {
+        bannerEl.innerHTML = `<div class="locked-card">🔒 Bu yetki seviyesinde (İşçi / Saha) usta ve bölüm grafikleri gizlidir.</div>`;
+        contentEl.style.display = "none";
+        return;
+      }
+
+      bannerEl.innerHTML = "";
+      contentEl.style.display = "block";
+      document.getElementById("ustaChartSection").style.display = perms.canSeeUstaChart ? "block" : "none";
+      document.getElementById("stageChartSection").style.display = perms.canSeeStageChart ? "block" : "none";
+      document.getElementById("adminUstaManage").style.display = perms.canManageUstas ? "block" : "none";
+
+      const monthSel = document.getElementById("monthFilter");
+      const now = new Date();
+      const currentMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+      const monthsSet = new Set([currentMonth, ...jobs.map(j => j.monthKey).filter(Boolean)]);
+      const monthsArr = Array.from(monthsSet).sort().reverse();
+      const prevSelected = monthSel.value || currentMonth;
+      monthSel.innerHTML = `<option value="ALL">Tüm Zamanlar</option>` + monthsArr.map(m => `<option value="${m}">${m}</option>`).join("");
+      monthSel.value = monthsArr.includes(prevSelected) || prevSelected === "ALL" ? prevSelected : currentMonth;
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const selMonth = document.getElementById("monthFilter").value;
+      const scoped = selMonth === "ALL" ? jobs : jobs.filter(j => j.monthKey === selMonth);
+      const doneStages = ["6- Boyahane", "7- Kontrol (Boya Sonrası)", "8- Sevk", "9- Sevk Edildi"];
+      const doneCount = scoped.filter(j => doneStages.includes(j.stage)).length;
+
+      document.getElementById("kpiTotal").textContent = scoped.length;
+      document.getElementById("kpiActive").textContent = scoped.length - doneCount;
+      document.getElementById("kpiDone").textContent = doneCount;
+
+      const ustaStats = ustalar.filter(u => u !== "Atanmadı").map(u => {
+        const uJobs = scoped.filter(j => j.usta === u);
+        const uDone = uJobs.filter(j => doneStages.includes(j.stage)).length;
+        return { name: u, total: uJobs.length, done: uDone, active: uJobs.length - uDone };
+      }).sort((a, b) => b.total - a.total);
+
+      const maxUsta = Math.max(1, ...ustaStats.map(x => x.total));
+      document.getElementById("ustaChartArea").innerHTML = ustaStats.map(st => `
+        <div class="bar-row">
+          <div class="bar-head"><span>${escapeHtml(st.name)}</span><span>${st.total} iş (${st.done} tamam / ${st.active} aktif)</span></div>
+          <div class="bar-track">
+            <div class="bar-fill-done" style="width:${(st.done/maxUsta)*100}%"></div>
+            <div class="bar-fill-active" style="width:${(st.active/maxUsta)*100}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      const maxStage = Math.max(1, ...STAGES.map(s => scoped.filter(j => j.stage === s).length));
+      document.getElementById("stageChartArea").innerHTML = STAGES.map(s => {
+        const cnt = scoped.filter(j => j.stage === s).length;
+        return `
+          <div class="bar-row">
+            <div class="bar-head"><span>${s}</span><span>${cnt} iş</span></div>
+            <div class="bar-track"><div class="bar-fill-active" style="width:${(cnt/maxStage)*100}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addNewUsta() {
+      if (!ROLE_PERMS[currentRole].canManageUstas) return;
+      const inp = document.getElementById("newUstaInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!ustalar.includes(name)) {
+        ustalar.push(name);
+        localStorage.setItem("atolye_ustalar_v4", JSON.stringify(ustalar));
+        initSelectors();
+        renderCharts();
+        showToast(name + " eklendi");
+      }
+      inp.value = "";
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    initSelectors();
+  </script>
+</body>
+</html>
